@@ -2,9 +2,26 @@
 
 Switch action bar pages automatically when your druid changes form in WoW: Forever.
 
+**On this page:** [Start here](#start-here) · [Guide](#help-and-reference)
+
+## Start here
+
 Download the add-on ZIP. Check the list below if you use a replacement action bar.
 
 [Downloads](https://github.com/SeanShaffer88/DruidActionBarPager/releases)
+
+## Install
+
+Extract the `DruidActionBarPager` folder into
+`World of Warcraft\_classic_beta_\Interface\AddOns\` and restart the game
+(or `/reload` when updating an already-installed copy; a full client restart
+registers new `Bindings.xml` entries), or install the zip from the latest
+release the same way.
+
+## Help and reference
+
+<details>
+<summary>Usage and troubleshooting</summary>
 
 ## TL;DR
 
@@ -26,15 +43,9 @@ the full feature list is in [DruidActionBarPager/FEATURES.md](DruidActionBarPage
 store-listing copy is in [DruidActionBarPager/DESCRIPTION.md](DruidActionBarPager/DESCRIPTION.md);
 what changed is in [DruidActionBarPager/CHANGELOG.md](DruidActionBarPager/CHANGELOG.md).
 
-## Install
-
-Extract the `DruidActionBarPager` folder into
-`World of Warcraft\_classic_beta_\Interface\AddOns\` and restart the game
-(or `/reload` when updating an already-installed copy; a full client restart
-registers new `Bindings.xml` entries), or install the zip from the latest
-release the same way.
-
 ## License
 
 Copyright © 2026 Malikor. Released under the GNU General Public
 License v3.0 — see `LICENSE`.
+
+</details>
