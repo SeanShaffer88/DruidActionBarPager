@@ -1,4 +1,10 @@
-# DruidActionBarPager
+# Druid Action Bar Pager
+
+Switch action bar pages automatically when your druid changes form in WoW: Forever.
+
+Download the add-on ZIP. Check the list below if you use a replacement action bar.
+
+[Downloads](https://github.com/SeanShaffer88/DruidActionBarPager/releases)
 
 ## TL;DR
 
