@@ -2,6 +2,11 @@
 
 All notable changes to DruidActionBarPager are documented here.
 
+## [Unreleased]
+
+### Fixed
+- When Druid Action Bar Pager hands control back to Dominos, the buttons return to the page Dominos is using. They no longer jump to the base page when a modifier or a special bar is active. This change passed offline checks. A test in the game is still necessary.
+
 ## [1.3.0] - 2026-11-21
 
 ### Added

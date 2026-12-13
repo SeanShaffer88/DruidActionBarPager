@@ -448,6 +448,7 @@ end
 -- Classifies how a button switches pages:
 --   "lab"    - LibActionButton-1.0 button (private `fp` state)
 --   "page"   - Blizzard ActionButton / MultiBar*Button (GetID() > 0 + actionpage)
+--   "dominos" - Dominos button with per-state actions
 --   "action" - fixed-slot button (`action` attribute)
 function B.ModeOf(button)
     if not button then return nil end
@@ -457,6 +458,12 @@ function B.ModeOf(button)
     end
     local okn, name = pcall(button.GetName, button)
     if okn and type(name) == "string" then
+        -- Dominos 12.x has a native action table keyed by the bar state.
+        -- Older offset-based buttons and generic buttons keep the old path.
+        if name:match("^DominosActionButton%d+$") and ActionBaseSlot(button) then
+            local okState, actionState = pcall(button.GetAttribute, button, "_childupdate-state")
+            if okState and type(actionState) == "string" then return "dominos" end
+        end
         local okid, id = pcall(button.GetID, button)
         if okid and type(id) == "number" and id > 0 then
             if name:find("^ActionButton%d+$") then
