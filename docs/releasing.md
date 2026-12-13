@@ -2,8 +2,8 @@
 
 The packager uses Python's standard library. From the repository root:
 
-    python -B tools/package_release.py --tag v1.3.0 --output <outside-addon-directory>
-    python -B tools/package_release.py --tag v1.3.0 --check <archive.zip>
+    python -B tools/package_release.py --tag v1.3.1 --output <outside-addon-directory>
+    python -B tools/package_release.py --tag v1.3.1 --check <archive.zip>
     python -B -m unittest discover -s tests -p "test_*.py"
 
 The TOC version must match the explicit tag. Inventory must equal the TOC's Lua files plus declared bindings, metadata and media. Symlinks, unsafe paths and case aliases are refused. Archives contain one DruidActionBarPager directory, sorted entries, stored bytes, fixed timestamps and permissions. Known UTF-8 text uses LF in the package; CRLF checkouts normalize to the same bytes. Binary images are unchanged. The .gitattributes file records the same contract for future checkouts. Verification compares every archive entry with this canonical source representation.
@@ -17,3 +17,10 @@ release version and preview its file list without writing anything. Replace
 `vX.Y.Z` with the version in the addon's TOC.
 
 Add `--json` to a package build or to `--check ARCHIVE.zip` to report the result as JSON.
+
+
+## 1.3.1 verification boundary
+
+The change from [PR #17](https://github.com/SeanShaffer88/DruidActionBarPager/pull/17) restores the resolved Dominos action, not the addon's default slot. Two regression checks reproduced the wrong slot on the original code and passed with the fix. The test keeps an empty override button empty and exercises the combat-lockdown guard in the Lua harness.
+
+Run the Lua checks, the package tests, and canonical archive readback on the versioned candidate. The hosted workflow runs the same checks and compares Linux and Windows archive bytes before publication. This verifies the package and the simulated client path. It does not verify rapid form changes, live keybind or click behavior, or the separate EllesmereUI report. See [the compatibility notes](compatibility.md#dominos-native-page-handoff).
