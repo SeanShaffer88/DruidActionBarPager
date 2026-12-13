@@ -2,10 +2,13 @@
 
 All notable changes to DruidActionBarPager are documented here.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-13
 
 ### Fixed
-- When Druid Action Bar Pager hands control back to Dominos, the buttons return to the page Dominos is using. They no longer jump to the base page when a modifier or a special bar is active. This change passed offline checks. A test in the game is still necessary.
+- When Druid Action Bar Pager gives control back to Dominos, the buttons return to the page that Dominos was using. They no longer jump to the base page when a modifier or a special bar is active.
+
+### Verification
+- Offline checks passed. Rapid form changes and keyboard controls still need a test in WoW: Forever. This update does not fix the separate EllesmereUI keybind report.
 
 ## [1.3.0] - 2026-11-21
 
