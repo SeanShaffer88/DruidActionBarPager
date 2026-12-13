@@ -687,6 +687,56 @@ elseif CASE == "reload_prowl" then
     H.setSpecialState("stealth", false); H.gameEvaluate()
     check("reload Prowl exit restores preserved Cat mapping", H.buttons[1].attrs.actionpage == 3)
     check("malformed page writer refuses NaN", not ns.Settings.SetPage("prowl", 0/0))
+elseif CASE == "dominos_native_state" then
+    -- Dominos 12.x buttons use an action table keyed by the bar's native state.
+    -- Its modifier and override states need not match our Druid form state.
+    for _, button in ipairs(H.buttons) do button.visible = false end
+    local bar = H.newFrame("DominosActionBar1", true)
+    bar.attrs["state-page"] = "base"
+    local buttons = {}
+    for i = 1, 12 do
+        local name = "DominosActionButton" .. i
+        local button = H.newFrame(name, true)
+        _G[name] = button
+        button.parent = bar
+        button.attrs.action = i
+        button.attrs["action-base"] = i
+        if i ~= 4 then button.attrs["action-alt"] = 48 + i end
+        button.attrs["action-override"] = i == 12 and 0 or 120 + i
+        button.attrs["_childupdate-state"] = "local id = self:GetAttribute('action-' .. message) or self:GetAttribute('action-base')"
+        button.attrs.UpdateShown = "self:SetAttribute('shown-action', self:GetAttribute('action'))"
+        buttons[i] = button
+    end
+    H.setForms(BEAR_CAT, BEAR_CAT_NAMES)
+    H.setForm(2)
+    H.load(ADDON_FILES, { version = 4, enabled = true, pages = { cat = 7 } })
+    H.gameEvaluate()
+    check("Druid page is applied before handing control back", buttons[1].attrs.action == 73)
+    H.setCombat(true, true)
+    H.setBarAttrSecure(bar, "state-page", "alt")
+    check("native modifier does not replace our active Druid page", buttons[1].attrs.action == 73)
+    H.setForm(0); H.gameEvaluate()
+    check("leaving Cat restores Dominos' current modifier page and visibility",
+        buttons[1].attrs.action == 49 and buttons[12].attrs.action == 60
+            and buttons[1].attrs["shown-action"] == 49, buttons[1].attrs.action)
+    check("missing per-button state action falls back to the native base action",
+        buttons[4].attrs.action == 4, buttons[4].attrs.action)
+
+    H.setForm(2); H.gameEvaluate()
+    check("shifting back to Cat reapplies the Druid page", buttons[1].attrs.action == 73)
+    H.setBarAttrSecure(bar, "state-overridepage", 11)
+    H.setBarAttrSecure(bar, "state-overridebar", true)
+    H.setSpecialState("overridebar", true); H.gameEvaluate()
+    check("yielding restores Dominos' override page, including empty override buttons",
+        buttons[1].attrs.action == 121 and buttons[12].attrs.action == 0
+            and buttons[12].attrs["shown-action"] == 0, buttons[1].attrs.action)
+    H.setBarAttrSecure(bar, "state-overridebar", false)
+    H.setSpecialState("overridebar", false); H.gameEvaluate()
+    check("the Druid page resumes after the override ends", buttons[1].attrs.action == 73)
+    H.setBarAttrSecure(bar, "state-page", "base")
+    H.setForm(0); H.gameEvaluate()
+    check("ordinary caster bars still restore native base actions",
+        buttons[1].attrs.action == 1 and buttons[12].attrs.action == 12)
 elseif CASE == "future_schema" then
     local future = { version = 999, enabled = false, pages = { cat = 10 },
         additionalBars = { "future-id" }, futureValue = { keep = true } }

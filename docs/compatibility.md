@@ -14,6 +14,12 @@ Target is WoW Forever, Interface 16001. This matrix describes adapter contracts.
 
 The mapping panel and /dabp debug show who currently owns paging. Disabled, missing, pending-combat, game-override and paused-extra states remain distinct. Configured mirroring does not claim a page has already been applied. Sharing an action page is allowed and produces an informational warning.
 
+## Dominos native page handoff
+
+Dominos [12.1.0](https://github.com/tullamods/Dominos/blob/12.1.0/Dominos/bars/actionBar/bar.lua) and [12.2.0](https://github.com/tullamods/Dominos/blob/12.2.0/Dominos/bars/actionBar/bar.lua#L239-L266) store a separate action for each bar state. The restore path used the base action even when the owner was in another state. When returning a protected Dominos button with that contract, use the owner's active state and native action; a valid override takes priority and slot zero stays empty. Missing state actions fall back to the base action. Older offset-based buttons retain the existing path.
+
+In the Lua 5.1 Forever 16001 simulation, two new checks failed on the original code (modifier and override restored to base) and passed after the fix. The fixture also covers a missing state action, an empty override button, and a Cat re-entry while combat lockdown is enforced. No new hooks or combat-time calls from unprotected Lua are added. Do not treat this as an in-game timing, keybind, or taint test. Recheck powershifting, both keyboard and mouse actions, and override entry and exit on the real client. The older EllesmereUI keybind report is a separate case.
+
 ## Prowl contract and source boundary
 
 prowlPage = 0 inherits Cat. A positive page adds a [form:N,stealth] clause for the actual classified Cat index. Override, vehicle, possess, temporary shapeshift and bonus-bar guards precede it. The driver changes pages securely in combat without inspecting aura names.

@@ -44,6 +44,7 @@ EDGE_CASES = [
     "paused_extra_baseline",
     "future_schema",
     "reload_prowl",
+    "dominos_native_state",
 ]
 
 

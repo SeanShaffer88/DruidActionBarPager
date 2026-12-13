@@ -66,10 +66,21 @@ Sn.APPLY_BAR = ([[
                     slot = (targetPage - 1) * %d + idx
                 else
                     local actionBase = tonumber(b:GetAttribute("action-base"))
+                    local nativeSlot
+                    if mode == "dominos" and bar then
+                        local state = bar:GetAttribute("state-page") or "base"
+                        local overridePage = tonumber(bar:GetAttribute("state-overridepage")) or 0
+                        if bar:GetAttribute("state-overridebar") and overridePage > 0 then
+                            state = "override"
+                        end
+                        nativeSlot = tonumber(b:GetAttribute("action-" .. state))
+                    end
                     local ownBar = bar and (attrPrefix == "" or bar ~= mainBar)
                     local offset = ownBar and tonumber(bar:GetAttribute("actionOffset"))
                     local barpage = ownBar and tonumber(bar:GetAttribute("actionpage"))
-                    if actionBase and actionBase > 0 then
+                    if nativeSlot and nativeSlot >= 0 then
+                        slot = nativeSlot
+                    elseif actionBase and actionBase > 0 then
                         slot = actionBase
                     elseif offset then
                         slot = offset + idx
