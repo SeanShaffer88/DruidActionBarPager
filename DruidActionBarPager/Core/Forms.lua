@@ -47,9 +47,13 @@ local function FormDetails(index)
     return spellID, name, icon
 end
 
--- The page key ("bear", "cat", ...) for the form at index, or nil.
-local function ClassifyForm(index)
-    local spellID, name, icon = FormDetails(index)
+-- The page key ("bear", "cat", ...) for one form's details, or nil. Values
+-- the client marks secret are dropped before any comparison, like everywhere
+-- else in the addon (see Settings.Readable).
+local function ClassifyDetails(spellID, name, icon)
+    if not ns.Settings.Readable(spellID) then spellID = nil end
+    if not ns.Settings.Readable(name) then name = nil end
+    if not ns.Settings.Readable(icon) then icon = nil end
 
     if spellID and C.FORM_SPELLS[spellID] then
         return C.FORM_SPELLS[spellID]
@@ -80,6 +84,11 @@ local function ClassifyForm(index)
     return nil
 end
 
+-- The page key ("bear", "cat", ...) for the form at index, or nil.
+local function ClassifyForm(index)
+    return ClassifyDetails(FormDetails(index))
+end
+
 -- Number of shapeshift forms the player currently has.
 function F.Count()
     return GetNumShapeshiftForms and GetNumShapeshiftForms() or 0
@@ -98,8 +107,8 @@ function F.Signature()
     local count = F.Count()
     local parts = {}
     for i = 1, count do
-        local spellID, name = FormDetails(i)
-        parts[#parts + 1] = tostring(spellID) .. ":" .. tostring(name) .. ":" .. tostring(ClassifyForm(i))
+        local spellID, name, icon = FormDetails(i)
+        parts[#parts + 1] = tostring(spellID) .. ":" .. tostring(name) .. ":" .. tostring(ClassifyDetails(spellID, name, icon))
     end
     return count .. "|" .. table.concat(parts, ",")
 end

@@ -19,8 +19,10 @@ local info = {
     missingExtras = {},
     signature = "",
     missingSelected = false,
+    guessedSlots = 0,
 }
 local wrappedBars = {}
+local guessedSlots = 0
 local baseLabStates = {}
 local attachedMain = { bar = nil, labbase = nil, buttons = {} }
 local attachedCandidates = {}
@@ -142,7 +144,13 @@ local function AttachButton(i, button, active, prefix, normalizeShiftedMain, new
     local slot = ns.BarScan.BaseSlot(button, active)
         or presetSlot
         or ns.BarScan.BaseSlotOf(button)
-        or i
+    if not slot then
+        -- No source knows this button's real slot, so paging falls back to
+        -- its position on the bar. Counted, not hidden: Attach.Info reports
+        -- the count so the guess is visible in /dabp debug and support.
+        slot = i
+        guessedSlots = guessedSlots + 1
+    end
     local index = ((slot - 1) % BUTTONS) + 1
     if normalizeShiftedMain and not ns.BarScan.HasActionBase(button)
         and ns.BarScan.IsBonusSlot(slot) then
@@ -188,6 +196,7 @@ local function SnapshotCandidates()
 end
 
 function At.Attach(force)
+    guessedSlots = 0
     if ns.Compatibility then ns.Compatibility.Invalidate() end
     local name, list, count, found, assumedMainBase = ns.BarScan.Find(force)
     local active = header:GetAttribute("fp-active") and true or false
@@ -379,6 +388,7 @@ function At.Attach(force)
         missingExtras = missingExtras,
         signature = signature,
         missingSelected = missingSelected,
+        guessedSlots = guessedSlots,
     }
     return info.count
 end

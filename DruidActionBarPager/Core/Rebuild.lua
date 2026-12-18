@@ -38,10 +38,19 @@ local function Rebuild()
     local force = forceNext
     forceNext = false
 
-    local count = ns.Attach.Attach(force)
-    local info = ns.Attach.Info()
+    -- Build the change key from the condition and the last attach result
+    -- first. When neither changed, the full attach and frame scan cannot
+    -- produce a different driver, so skip it. Forced rebuilds always attach:
+    -- their callers are hunting for bars that changed outside the settings.
     local condition = ns.Conditions.Build(settings)
-    local key = condition .. "#" .. count .. "#" .. info.name .. "#" .. (info.signature or "")
+    local info = ns.Attach.Info()
+    local key = condition .. "#" .. info.count .. "#" .. info.name .. "#" .. (info.signature or "")
+    if not force and key == lastKey then return end
+
+    local count = ns.Attach.Attach(force)
+    info = ns.Attach.Info()
+    condition = ns.Conditions.Build(settings)
+    key = condition .. "#" .. count .. "#" .. info.name .. "#" .. (info.signature or "")
     local changed = key ~= lastKey
     if not changed then
         if force then ArmRefreshIfMismatch(true) end

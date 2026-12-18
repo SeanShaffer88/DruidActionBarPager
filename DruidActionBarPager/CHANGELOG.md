@@ -2,6 +2,23 @@
 
 All notable changes to DruidActionBarPager are documented here.
 
+## [1.3.2] - 2026-12-17
+
+### Added
+- The first time each character logs in, one chat line says whether form paging is on and points at /dabp config. It never repeats for that character.
+
+### Changed
+- A rebuild that changes nothing now skips the full bar attach and screen scan. The driver is only rebuilt when the page condition or the attached bars actually change.
+- Extra-bar discovery is cached for half a second, so one action that asks for the bar list several times runs the full screen scan once.
+- The config panel refreshes at the start of a burst of game events and once more when the burst settles, instead of redrawing on every event.
+
+### Fixed
+- Form detection drops secret-marked spell values before comparing them, matching the rest of the addon, and the form signature no longer reads each form's details twice.
+- /dabp debug warns when a button's real slot could not be read and its position on the bar was used instead. Paging itself is unchanged.
+
+### Verification
+- Offline checks passed. The first-login line, rapid form changes and live keybinds still need a test in WoW: Forever.
+
 ## [1.3.1] - 2026-12-13
 
 ### Fixed

@@ -70,6 +70,9 @@ local function ShowDebug()
     Print(("  main bar: %s, %d/%d buttons (%s)"):format(
         info.name, info.count, C.BUTTONS_PER_PAGE, info.modes))
     Print("  main bar detected: " .. (info.found and "yes" or "no (fallback)"))
+    if info.guessedSlots and info.guessedSlots > 0 then
+        Print(("  warning: %d button(s) had no readable slot; bar position was used instead."):format(info.guessedSlots))
+    end
     Print("  hooked into the bar's own paging: " .. (info.wrapped and "yes" or "no (not needed or not possible)"))
     ShowFormLines()
     ShowDriverLines(ns.Frames.header)

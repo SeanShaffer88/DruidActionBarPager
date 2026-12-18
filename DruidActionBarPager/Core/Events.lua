@@ -39,6 +39,17 @@ local function OnPlayerLogin(self)
     builtOnLogin = true
     ns.KeyBindings.UpdateClickMode()
     ns.KeyBindings.Refresh()
+    -- One short line the first time each character logs in, so a new user
+    -- learns paging exists and where it is configured. Never repeated.
+    if ns.Settings.IntroSeen and not ns.Settings.IntroSeen() then
+        local db = ns.Settings.Get()
+        if db and db.enabled then
+            U.Print("Form paging is on. Open /dabp config to set form pages and extra bars.")
+        else
+            U.Print("Form paging is off. Run /dabp on to enable it; /dabp config sets form pages.")
+        end
+        ns.Settings.MarkIntroSeen()
+    end
 end
 
 local function OnRegenEnabled()
@@ -96,6 +107,12 @@ local function OnProfileContext(_, unit)
     end
 end
 
+-- Registered events that need no work of their own. They still have to be
+-- in the table: an event with no entry falls through to OnFormListEvent,
+-- and these must not trigger a form-list check. Some exist only so
+-- ns.Workflow.OnEvent (called for every event below) can see them.
+local function Ignore() end
+
 local handlers = {
     ADDON_LOADED = OnAddonLoaded,
     PLAYER_LOGIN = OnPlayerLogin,
@@ -104,23 +121,51 @@ local handlers = {
     PLAYER_ENTERING_WORLD = OnEnteringWorld,
     UPDATE_BINDINGS = OnBindingsUpdated,
     CVAR_UPDATE = OnCVarUpdated,
-    UPDATE_SHAPESHIFT_FORM = function() end,
-    UPDATE_STEALTH = function() end,
-    PLAYER_REGEN_DISABLED = function() end,
-    ACTIONBAR_PAGE_CHANGED = function() end,
-    ACTIONBAR_SLOT_CHANGED = function() end,
+    UPDATE_SHAPESHIFT_FORM = Ignore,
+    UPDATE_STEALTH = Ignore,
+    PLAYER_REGEN_DISABLED = Ignore,
+    ACTIONBAR_PAGE_CHANGED = Ignore,
+    ACTIONBAR_SLOT_CHANGED = Ignore,
     ACTIVE_TALENT_GROUP_CHANGED = function() if ns.Profiles then ns.Profiles.OnContext() end end,
     PLAYER_SPECIALIZATION_CHANGED = OnProfileContext,
-    PLAYER_DEAD = function() end,
+    PLAYER_DEAD = Ignore,
     PLAYER_ALIVE = OnProfileContext,
     PLAYER_UNGHOST = OnProfileContext,
 }
+
+-- Game events arrive in bursts, and each one used to refresh the config
+-- panel in full. Refresh the first event of a burst at once and run one
+-- trailing refresh after the burst settles, like the rebuild debounce.
+local panelCooling, panelTrailing = false, false
+local function QueuePanelRefresh()
+    if not ns.MappingPanel then return end
+    -- Refresh is a no-op while the panel is hidden; don't spend timers on it.
+    local panel = ns.MappingPanel.Frame and ns.MappingPanel.Frame()
+    if not panel or not panel:IsShown() then return end
+    if not (C_Timer and C_Timer.After) then
+        ns.MappingPanel.Refresh()
+        return
+    end
+    if panelCooling then
+        panelTrailing = true
+        return
+    end
+    panelCooling = true
+    ns.MappingPanel.Refresh()
+    C_Timer.After(C.REBUILD_DEBOUNCE, function()
+        panelCooling = false
+        if panelTrailing then
+            panelTrailing = false
+            QueuePanelRefresh()
+        end
+    end)
+end
 
 local function OnEvent(self, event, arg1, arg2)
     local handler = handlers[event]
     if handler then handler(self, arg1, arg2) else OnFormListEvent() end
     if ns.Workflow and ns.Workflow.OnEvent then ns.Workflow.OnEvent(event, arg1, arg2) end
-    if ns.MappingPanel then ns.MappingPanel.Refresh() end
+    QueuePanelRefresh()
 end
 
 function E.Install()
