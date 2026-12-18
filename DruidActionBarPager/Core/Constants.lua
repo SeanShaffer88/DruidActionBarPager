@@ -26,6 +26,11 @@ C.OVERRIDE_CONDITION = "[overridebar][vehicleui][possessbar][shapeshift][bonusba
 C.REBUILD_DEBOUNCE = 0.2
 C.LATE_REBUILD_DELAY = 2
 
+-- Seconds a FindExtras discovery result may be reused. One user action can
+-- ask for discovery several times in a row; the full frame enumeration only
+-- has to run once per burst.
+C.EXTRAS_CACHE_SECONDS = 0.5
+
 -- Defaults: page 0 means "don't switch for this form".
 C.DEFAULT_PAGES = {
     bear    = 2,

@@ -10,6 +10,7 @@ local MAX_SLOT = C.MAX_SCAN_SLOT
 local baseSlots = {}
 local discoverySlots = {}
 local cachedName, cachedList, cachedCount, cachedFound, cachedAssumedBase
+local extrasCache, extrasCacheKey, extrasCacheAt
 
 local function ReadField(frame, key)
     return frame[key]
@@ -238,6 +239,7 @@ end
 
 function B.Find(force)
     local active = ns.Frames.header:GetAttribute("fp-active")
+    if force then extrasCache, extrasCacheKey, extrasCacheAt = nil, nil, nil end
     if not force and cachedFound and AnyShown(cachedList) then
         return cachedName, cachedList, cachedCount, cachedFound, cachedAssumedBase
     end
@@ -289,10 +291,18 @@ function B.FormatCandidate(candidate)
     return ("%s [%s]"):format(candidate.label, detail)
 end
 
--- Return up to MAX_DISCOVERED_BARS extra 12-button groups, excluding the main
--- bar. Visible bars sort ahead of hidden bars, and saved selections are kept
--- inside the cap even when more than MAX_DISCOVERED_BARS groups exist.
-function B.FindExtras(force, selectedIds, preserveMainCache)
+-- Short-lived cache for FindExtras results: a single user action (attach,
+-- /dabp bars, panel Next) can request discovery several times within a
+-- fraction of a second, and the full frame enumeration only has to run once
+-- per burst. Forced scans always enumerate, and callers must treat the
+-- returned candidate tables as read-only.
+local function ExtrasCacheKey(selectedIds, preserveMainCache)
+    local active = ns.Frames.header:GetAttribute("fp-active") and "1" or "0"
+    return active .. "#" .. (preserveMainCache and "1" or "0") .. "#"
+        .. table.concat(selectedIds or {}, ";")
+end
+
+local function FindExtrasUncached(force, selectedIds, preserveMainCache)
     local active = ns.Frames.header:GetAttribute("fp-active")
     local mainList
     if preserveMainCache then
@@ -397,6 +407,22 @@ function B.FindExtras(force, selectedIds, preserveMainCache)
         while #candidates > C.MAX_DISCOVERED_BARS do
             table.remove(candidates)
         end
+    end
+    return candidates
+end
+
+-- Return up to MAX_DISCOVERED_BARS extra 12-button groups, excluding the main
+-- bar. Visible bars sort ahead of hidden bars, and saved selections are kept
+-- inside the cap even when more than MAX_DISCOVERED_BARS groups exist.
+function B.FindExtras(force, selectedIds, preserveMainCache)
+    local key = ExtrasCacheKey(selectedIds, preserveMainCache)
+    if not force and extrasCache and extrasCacheKey == key and GetTime
+        and (GetTime() - extrasCacheAt) < C.EXTRAS_CACHE_SECONDS then
+        return extrasCache
+    end
+    local candidates = FindExtrasUncached(force, selectedIds, preserveMainCache)
+    if GetTime then
+        extrasCache, extrasCacheKey, extrasCacheAt = candidates, key, GetTime()
     end
     return candidates
 end

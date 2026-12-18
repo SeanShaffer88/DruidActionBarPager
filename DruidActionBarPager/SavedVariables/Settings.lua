@@ -87,7 +87,7 @@ function S.Load(name)
  if S.Readable(version) and type(version)=='number' and version>C.DB_VERSION then reason='future';U.Print('Settings belong to a newer version. Install that version to use them.');return false end
  if OverLimit(original) then reason='overflow';U.Print('Profile records exceed supported limits; settings were preserved.');return false end
  version=S.Readable(version) and type(version)=='number' and version==version and version or 1
- local enabled=rawget(original,'enabled');local saved={enabled=true,version=C.DB_VERSION,characters={}}
+ local enabled=rawget(original,'enabled');local saved={enabled=true,version=C.DB_VERSION,characters={},welcomed={}}
  if S.Readable(enabled) and type(enabled)=='boolean' then saved.enabled=enabled end
  local pages=rawget(original,'pages');if type(pages)~='table' or not S.Readable(pages) then pages={} end
  local prowl=rawget(original,'prowlPage');local m={prowl=Page(prowl) and prowl or 0}
@@ -111,6 +111,8 @@ function S.Load(name)
    end
   end
  end
+ local welcomed=rawget(original,'welcomed')
+ if type(welcomed)=='table' and S.Readable(welcomed) then for key in pairs(welcomed) do if Plain(key,80) then local v=rawget(welcomed,key);if S.Readable(v) and v==true then saved.welcomed[key]=true end end end end
  saved.additionalBars={};local bars=rawget(original,'additionalBars');local seen={}
  if type(bars)=='table' and S.Readable(bars) then for _,id in ipairs(bars) do if Plain(id,256) and not seen[id] and #saved.additionalBars<C.MAX_ADDITIONAL_BARS then saved.additionalBars[#saved.additionalBars+1]=id;seen[id]=true end end end
  local w=rawget(original,'mappingWindow');local function Coord(v) return S.Readable(v) and type(v)=='number' and v==v and math.abs(v)<=10000 end
@@ -119,6 +121,8 @@ function S.Load(name)
  db=saved;Write(m);DruidActionBarPagerDB=saved;S.RefreshContext();return true
 end
 function S.Get() return db end
+function S.IntroSeen() return not not (db and identity and db.welcomed and db.welcomed[identity]) end
+function S.MarkIntroSeen() if db and identity then db.welcomed=db.welcomed or {};db.welcomed[identity]=true;return true end end
 function S.Mapping() local m=Mapping();return m and Copy(m) end
 function S.Generation() return generation end
 function S.ProfileStatus()
