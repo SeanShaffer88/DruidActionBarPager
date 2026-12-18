@@ -137,11 +137,19 @@ local handlers = {
 -- panel in full. Refresh the first event of a burst at once and run one
 -- trailing refresh after the burst settles, like the rebuild debounce.
 local panelCooling, panelTrailing = false, false
-local function QueuePanelRefresh()
+local function QueuePanelRefresh(urgent)
     if not ns.MappingPanel then return end
     -- Refresh is a no-op while the panel is hidden; don't spend timers on it.
     local panel = ns.MappingPanel.Frame and ns.MappingPanel.Frame()
     if not panel or not panel:IsShown() then return end
+    -- Combat transitions toggle the panel's keyboard capture, and capture
+    -- must track combat at once: refresh now instead of waiting out the
+    -- debounce. This refresh covers any trailing one already queued.
+    if urgent then
+        panelTrailing = false
+        ns.MappingPanel.Refresh()
+        return
+    end
     if not (C_Timer and C_Timer.After) then
         ns.MappingPanel.Refresh()
         return
@@ -165,7 +173,7 @@ local function OnEvent(self, event, arg1, arg2)
     local handler = handlers[event]
     if handler then handler(self, arg1, arg2) else OnFormListEvent() end
     if ns.Workflow and ns.Workflow.OnEvent then ns.Workflow.OnEvent(event, arg1, arg2) end
-    QueuePanelRefresh()
+    QueuePanelRefresh(event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_REGEN_DISABLED")
 end
 
 function E.Install()
