@@ -510,6 +510,8 @@ local function bracketMatches(bracket)
         elseif t == "shapeshift" then ok = specialState.shapeshift
         elseif t:match("^bonusbar:%d+$") then
             ok = tonumber(t:match("^bonusbar:(%d+)$")) == specialState.bonusbar
+        elseif t == "mod:alt" or t == "mod:shift" or t == "mod:ctrl" then
+            ok = specialState[t]
         elseif t:match("^form:%d+$") then
             ok = tonumber(t:match("^form:(%d+)$")) == currentForm
         end

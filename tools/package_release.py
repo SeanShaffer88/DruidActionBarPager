@@ -82,11 +82,17 @@ def verify(root, archive, tag):
 def package_inputs(root, tag):
     version, files = manifest(root, tag)
     changelog = files['CHANGELOG.md'].read_text(encoding='utf-8')
-    heading = f'## [{version}]'
-    if heading not in changelog:
-        raise ValueError('Current release notes are missing')
-    notes = changelog.split(heading, 1)[1].split('\n## [', 1)[0].strip()
-    return version, files, notes
+    lines = changelog.splitlines()
+    heading = re.compile(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$")
+    entries = [i for i, line in enumerate(lines) if heading.fullmatch(line)]
+    if len(entries) != 1:
+        raise ValueError("Expected one dated changelog entry for this release")
+    start = entries[0]
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    if not any(line.startswith("- ") and line[2:].strip() for line in lines[start + 1:end]):
+        raise ValueError("Current release notes are missing")
+    return version, files, "\n".join(lines[start:end]).rstrip()
+
 
 
 def build(root, output, tag):

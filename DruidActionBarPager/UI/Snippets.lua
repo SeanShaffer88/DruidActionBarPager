@@ -23,7 +23,10 @@ Sn.FORMPAGE = [[
         return
     end
     local page = tonumber(newstate)
-    if not page or page <= 0 then page = nil end
+    local nativeMain = page and page < 0
+    if nativeMain then page = -page end
+    if page == 0 then page = nil end
+    self:SetAttribute("fp-native-main", nativeMain)
     self:SetAttribute("fp-page", page)
     self:RunAttribute("fp-apply")
 ]]
@@ -74,6 +77,9 @@ Sn.APPLY_BAR = ([[
                             state = "override"
                         end
                         nativeSlot = tonumber(b:GetAttribute("action-" .. state))
+                    elseif mode == "ellesmere" and bar then
+                        local current = tonumber(bar:GetAttribute("state-page")) or tonumber(bar:GetAttribute("actionpage"))
+                        if current and current > 0 then nativeSlot = (current - 1) * %d + idx end
                     end
                     local ownBar = bar and (attrPrefix == "" or bar ~= mainBar)
                     local offset = ownBar and tonumber(bar:GetAttribute("actionOffset"))
@@ -99,13 +105,18 @@ Sn.APPLY_BAR = ([[
             end
         end
     end
-]]):format(BUTTONS, BUTTONS, BUTTONS, BUTTONS)
+]]):format(BUTTONS, BUTTONS, BUTTONS, BUTTONS, BUTTONS)
 
 Sn.APPLY = ([[
     local page = self:GetAttribute("fp-page")
     if not page and not self:GetAttribute("fp-active") then return end
 
-    self:RunAttribute("fp-apply-bar", "button", "", "bar", page)
+    local mainPage = page
+    if self:GetAttribute("fp-native-main") then mainPage = nil end
+    if mainPage or self:GetAttribute("fp-main-owned") then
+        self:RunAttribute("fp-apply-bar", "button", "", "bar", mainPage)
+    end
+    self:SetAttribute("fp-main-owned", mainPage and true or nil)
     for candidate = 1, %d do
         local prefix = "candidate" .. candidate .. "-"
         local enabled = page
@@ -141,6 +152,7 @@ Sn.WRAP_PRE = ([[
         or name == "actionOffset"
     if not paging then return end
     if self == control:GetFrameRef("bar") then
+        if control:GetAttribute("fp-native-main") then return end
         return nil, "dabp"
     end
     for i = 1, %d do
@@ -155,7 +167,7 @@ Sn.WRAP_PRE = ([[
 Sn.WRAP_POST = ([[
     local page = control and control:GetAttribute("fp-page")
     if not page or not message then return end
-    if self == control:GetFrameRef("bar") then
+    if self == control:GetFrameRef("bar") and not control:GetAttribute("fp-native-main") then
         control:RunAttribute("fp-apply-bar", "button", "", "bar", page)
     end
     for i = 1, %d do
