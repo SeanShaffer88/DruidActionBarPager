@@ -2,6 +2,26 @@
 
 All notable changes to DruidActionBarPager are documented here.
 
+## [1.3.3] - 2026-12-18
+
+### Added
+-
+
+### Changed
+-
+
+### Deprecated
+-
+
+### Removed
+-
+
+### Fixed
+- Let EllesmereUI switch the main action bar while you hold an assigned paging modifier. Release the key to return to your Druid form page. Selected extra bars keep their form page.
+
+### Security
+-
+
 ## [1.3.2] - 2026-12-17
 
 ### Added

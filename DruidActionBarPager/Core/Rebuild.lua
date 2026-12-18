@@ -18,7 +18,8 @@ end
 
 local function ArmRefreshIfMismatch(force)
     local wanted = tonumber(header:GetAttribute("state-formpage"))
-    if wanted and wanted <= 0 then wanted = nil end
+    if wanted and wanted < 0 then wanted = -wanted end
+    if wanted == 0 then wanted = nil end
     local applied = tonumber(header:GetAttribute("fp-page"))
     if force or wanted ~= applied then
         header:SetAttribute("state-formpage", "refresh")
@@ -42,14 +43,14 @@ local function Rebuild()
     -- first. When neither changed, the full attach and frame scan cannot
     -- produce a different driver, so skip it. Forced rebuilds always attach:
     -- their callers are hunting for bars that changed outside the settings.
-    local condition = ns.Conditions.Build(settings)
+    local condition = ns.Conditions.Build(settings, ns.Attach.MainModifiers())
     local info = ns.Attach.Info()
     local key = condition .. "#" .. info.count .. "#" .. info.name .. "#" .. (info.signature or "")
     if not force and key == lastKey then return end
 
     local count = ns.Attach.Attach(force)
     info = ns.Attach.Info()
-    condition = ns.Conditions.Build(settings)
+    condition = ns.Conditions.Build(settings, ns.Attach.MainModifiers())
     key = condition .. "#" .. count .. "#" .. info.name .. "#" .. (info.signature or "")
     local changed = key ~= lastKey
     if not changed then

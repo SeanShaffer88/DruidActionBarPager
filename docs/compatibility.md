@@ -6,7 +6,7 @@ Target is WoW Forever, Interface 16001. This matrix describes adapter contracts.
 |---|---|---|---|
 | Blizzard | actionpage override on ID-bearing buttons | tests/families.lua blizzard; edge_cases.lua multibars, override_and_wrap | No exact-build observation supplied for these new capabilities |
 | Bartender4 | private LibActionButton state, restoring native state | families.lua bartender4; standalone LAB regression | Unknown version/build |
-| EllesmereUI | named EAB buttons and fixed action slots | families.lua ellesmere; late-bar handoff | Unknown version/build |
+| EllesmereUI | named EAB buttons and fixed action slots | families.lua ellesmere; late-bar handoff; modifier arbitration | Unknown version/build |
 | Dominos | action-base and fixed slots; UpdateShown | families.lua dominos; showgrid_and_reload | Unknown version/build |
 | ElvUI | named detection and shared LibActionButton contract | named detection in BarScan.lua; LAB fixtures above, without an ElvUI-specific family fixture | Unknown version/build |
 | Neuron | named buttons and fixed action slots | families.lua neuron | Unknown version/build |
@@ -19,6 +19,12 @@ The mapping panel and /dabp debug show who currently owns paging. Disabled, miss
 Dominos [12.1.0](https://github.com/tullamods/Dominos/blob/12.1.0/Dominos/bars/actionBar/bar.lua) and [12.2.0](https://github.com/tullamods/Dominos/blob/12.2.0/Dominos/bars/actionBar/bar.lua#L239-L266) store a separate action for each bar state. The restore path used the base action even when the owner was in another state. When returning a protected Dominos button with that contract, use the owner's active state and native action; a valid override takes priority and slot zero stays empty. Missing state actions fall back to the base action. Older offset-based buttons retain the existing path.
 
 In the Lua 5.1 Forever 16001 simulation, two new checks failed on the original code (modifier and override restored to base) and passed after the fix. The fixture also covers a missing state action, an empty override button, and a Cat re-entry while combat lockdown is enforced. No new hooks or combat-time calls from unprotected Lua are added. Do not treat this as an in-game timing, keybind, or taint test. Recheck powershifting, both keyboard and mouse actions, and override entry and exit on the real client. The older EllesmereUI keybind report is a separate case.
+
+## EllesmereUI Modifier Paging
+
+For the known `EABBar_MainBar`, read the explicit Alt, Shift, and Ctrl rules in EllesmereUI's registered `eabpageconds` string. DABP leaves the main bar to that driver while one of those configured keys is down. The released key returns the main bar to the mapped Druid form. Extra DABP mirrors keep the active Druid form page. The game's special bars keep priority. No modifier rules means the existing DABP behavior remains in place.
+
+Source reviewed: EllesmereUI [bar implementation](https://github.com/EllesmereGaming/EllesmereUI/blob/cd198133f932a8b9443c6f392468034a3eceb0fa/EllesmereUIActionBars/EUI_ActionBars_Bars.lua) and [modifier rule builder](https://github.com/EllesmereGaming/EllesmereUI/blob/cd198133f932a8b9443c6f392468034a3eceb0fa/EllesmereUIActionBars/EUI_ActionBars_Paging.lua). The Lua 5.1 fixture models both secure driver orders and combat lockdown. It does not establish in-client timing, keybind behavior, or freedom from taint. Test the exact WoW Forever build and installed EllesmereUI version: map Cat and Bear, hold and release each configured modifier, then repeat during combat and Prowl. Check button icons, clicks and keybinds. Repeat after changing a modifier rule; check that disabled rules do not take over.
 
 ## Prowl contract and source boundary
 
