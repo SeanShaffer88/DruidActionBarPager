@@ -470,7 +470,7 @@ elseif CASE == "forms_sv_combat" then
         { spellID = 99003, icon = 134400 },
         { spellID = 99004, icon = 999999 },
     }, {
-        [99001] = "Bärengestalt",
+        [99001] = "BÃ¤rengestalt",
         [99002] = "Scatter Stance",
         [99003] = "Wildcat Reflexes",
     })
@@ -737,6 +737,84 @@ elseif CASE == "dominos_native_state" then
     H.setForm(0); H.gameEvaluate()
     check("ordinary caster bars still restore native base actions",
         buttons[1].attrs.action == 1 and buttons[12].attrs.action == 12)
+elseif CASE == "ellesmere_modifiers" then
+    for _, button in ipairs(H.buttons) do button.visible = false end
+    local bar, buttons = makeFixedBar("EABBar_MainBar", "EABButton", 1)
+    local _, extra = makeFixedBar("TestSideBar", "TestSideButton", 49)
+    local native = "[overridebar] 11; [mod:alt] 2; [mod:ctrl] 3; [form:2] 7; 1"
+    bar.attrs.eabpageconds = native
+    for i, button in ipairs(buttons) do bar:SetFrameRef("fixture" .. i, button) end
+    bar.attrs["_onstate-page"] = [[
+        local page = tonumber(newstate)
+        self:SetAttribute("actionpage", page)
+        for i = 1, 12 do
+            self:GetFrameRef("fixture" .. i):SetAttribute("action", (page - 1) * 12 + i)
+        end
+    ]]
+    local function NativeTick()
+        local page = tonumber(SecureCmdOptionParse(bar.attrs.eabpageconds))
+        if bar.attrs["state-page"] ~= page then H.setBarAttrSecure(bar, "state-page", page) end
+    end
+
+    H.setForms(BEAR_CAT, BEAR_CAT_NAMES)
+    H.setForm(2)
+    NativeTick()
+    local ns = H.load(ADDON_FILES, { version = 4, enabled = true, prowlPage = 8,
+        pages = { cat = 6 }, additionalBars = { "TestSideButton@49" } })
+    H.runTimers(); H.gameEvaluate()
+    check("EllesmereUI applies the configured Cat page without modifiers",
+        buttons[1].attrs.action == 61 and extra[1].attrs.action == 61)
+
+    H.setCombat(true, true)
+    H.setSpecialState("mod:shift", true)
+    NativeTick(); H.gameEvaluate()
+    check("Unconfigured Shift does not take the form page", buttons[1].attrs.action == 61)
+
+    H.setSpecialState("mod:alt", true)
+    NativeTick(); H.gameEvaluate()
+    check("Alt wins after the EllesmereUI driver runs first",
+        buttons[1].attrs.action == 13 and buttons[12].attrs.action == 24, buttons[1].attrs.action)
+    check("EllesmereUI modifier leaves selected extra bars on the form page", extra[1].attrs.action == 61)
+
+    H.setSpecialState("mod:ctrl", true)
+    H.setSpecialState("mod:alt", false)
+    NativeTick(); H.gameEvaluate()
+    check("Ctrl and conflicting held Shift leave EllesmereUI in charge", buttons[1].attrs.action == 25)
+
+    H.setSpecialState("mod:ctrl", false)
+    H.gameEvaluate(); NativeTick()
+    check("Releasing Ctrl restores the custom form page", buttons[1].attrs.action == 61)
+
+    H.setSpecialState("mod:alt", true)
+    H.gameEvaluate(); NativeTick()
+    check("Alt wins when the Druid driver runs first", buttons[1].attrs.action == 13)
+
+    H.setSpecialState("stealth", true)
+    H.gameEvaluate(); NativeTick()
+    check("Prowl plus Alt leaves the main bar native and updates mirrors",
+        buttons[1].attrs.action == 13 and extra[1].attrs.action == 85)
+
+    H.setSpecialState("overridebar", true)
+    NativeTick(); H.gameEvaluate()
+    check("Override wins over both Alt and Prowl", buttons[1].attrs.action == 121 and extra[1].attrs.action == 49)
+
+    H.setSpecialState("overridebar", false)
+    H.setSpecialState("mod:alt", false)
+    H.gameEvaluate(); NativeTick()
+    check("Prowl resumes after the override and modifier end", buttons[1].attrs.action == 85)
+    H.setCombat(false)
+    H.fire("PLAYER_REGEN_ENABLED")
+
+    H.setBarAttrSecure(bar, "eabpageconds", "[mod:shift] 4; [form:2] 7; 1")
+    NativeTick(); H.runTimers(); H.gameEvaluate()
+    check("Editing EllesmereUI's modifier rules updates without reloading",
+        buttons[1].attrs.action == 37 and extra[1].attrs.action == 85, buttons[1].attrs.action)
+    H.setBarAttrSecure(bar, "eabpageconds", "[form:2] 7; 1")
+    NativeTick(); H.runTimers(); H.gameEvaluate()
+    check("Turning off modifier paging restores normal form behavior",
+        buttons[1].attrs.action == 85 and extra[1].attrs.action == 85)
+    H.setForm(0); H.gameEvaluate(); NativeTick()
+    check("Leaving form restores EllesmereUI's native caster actions", buttons[1].attrs.action == 1)
 elseif CASE == "future_schema" then
     local future = { version = 999, enabled = false, pages = { cat = 10 },
         additionalBars = { "future-id" }, futureValue = { keep = true } }

@@ -22,6 +22,7 @@ local info = {
     guessedSlots = 0,
 }
 local wrappedBars = {}
+local watchedEllesmere = {}
 local guessedSlots = 0
 local baseLabStates = {}
 local attachedMain = { bar = nil, labbase = nil, buttons = {} }
@@ -255,6 +256,14 @@ function At.Attach(force)
     end
     SetRef("bar", bar)
     local mainLabBase = SetBarState("", bar)
+    local ellesmere = name == "EllesmereUI" and ns.BarScan.IsEllesmereMainBar(bar)
+    if ellesmere and not watchedEllesmere[bar] and bar.HookScript then
+        watchedEllesmere[bar] = pcall(bar.HookScript, bar, "OnAttributeChanged", function(frame, attr)
+            if attr == "eabpageconds" and attachedMain.bar == frame and attachedMain.ellesmere then
+                ns.Rebuild.Request(true)
+            end
+        end)
+    end
     local mainWrapped = WrapBar(bar)
 
     -- If the main bar changed while a form page was active, release any buttons
@@ -263,7 +272,10 @@ function At.Attach(force)
     if active and oldMain then
         RestoreBarRecord(oldMain, currentMainButtons, nil, bar)
     end
-    attachedMain = { bar = bar, labbase = mainLabBase, buttons = mainRecords }
+    attachedMain = {
+        bar = bar, labbase = mainLabBase, buttons = mainRecords,
+        ellesmere = ellesmere,
+    }
 
     local newAttachedCandidates, keptCandidateIds = {}, {}
     for index, candidate in ipairs(candidates) do
@@ -391,6 +403,12 @@ function At.Attach(force)
         guessedSlots = guessedSlots,
     }
     return info.count
+end
+
+function At.MainModifiers()
+    if attachedMain.ellesmere then
+        return ns.Conditions.EllesmereModifiers(ReadAttr(attachedMain.bar, "eabpageconds"))
+    end
 end
 
 function At.Info()

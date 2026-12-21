@@ -45,6 +45,7 @@ EDGE_CASES = [
     "future_schema",
     "reload_prowl",
     "dominos_native_state",
+    "ellesmere_modifiers",
 ]
 
 

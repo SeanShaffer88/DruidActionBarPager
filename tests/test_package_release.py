@@ -62,6 +62,9 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(expected, second.read_bytes())
         self.assertEqual(checksum.read_text().split()[0], hashlib.sha256(expected).hexdigest())
         self.assertIn('DruidActionBarPager', notes.read_text())
+        headings = [line for line in notes.read_text().splitlines() if line.startswith("## ")]
+        self.assertEqual(len(headings), 1)
+        self.assertRegex(headings[0], r"^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}$")
         with ZipFile(first) as z:
             self.assertTrue(all(e.compress_type == ZIP_STORED for e in z.infolist()))
             self.assertNotIn(b'\r', z.read('DruidActionBarPager/Core/Constants.lua'))

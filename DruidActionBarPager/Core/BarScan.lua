@@ -476,6 +476,12 @@ end
 --   "page"   - Blizzard ActionButton / MultiBar*Button (GetID() > 0 + actionpage)
 --   "dominos" - Dominos button with per-state actions
 --   "action" - fixed-slot button (`action` attribute)
+function B.IsEllesmereMainBar(bar)
+    if not bar then return false end
+    local ok, name = pcall(bar.GetName, bar)
+    return ok and name == "EABBar_MainBar"
+end
+
 function B.ModeOf(button)
     if not button then return nil end
     local ok, upd = pcall(button.GetAttribute, button, "UpdateState")
@@ -489,6 +495,16 @@ function B.ModeOf(button)
         if name:match("^DominosActionButton%d+$") and ActionBaseSlot(button) then
             local okState, actionState = pcall(button.GetAttribute, button, "_childupdate-state")
             if okState and type(actionState) == "string" then return "dominos" end
+        end
+        if name:match("^EABButton%d+$") then
+            local bar = B.OwnerOf(button)
+            local okConditions, conditions = pcall(function()
+                return B.IsEllesmereMainBar(bar) and bar:GetAttribute("eabpageconds")
+            end)
+            if okConditions and type(conditions) == "string"
+                and not (issecretvalue and issecretvalue(conditions)) then
+                return "ellesmere"
+            end
         end
         local okid, id = pcall(button.GetID, button)
         if okid and type(id) == "number" and id > 0 then

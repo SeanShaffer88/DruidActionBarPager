@@ -5,7 +5,7 @@
 **Docs:** [Features](FEATURES.md) · [Description](DESCRIPTION.md) · [Changelog](CHANGELOG.md)
 
 **Author:** Malikor  
-**Version:** 1.3.2<br>
+**Version:** 1.3.3<br>
 
 Use /dabp config to open the mapping panel. It shows shared-page warnings, extra-bar selection and current paging ownership. Its buttons support Tab / Shift+Tab, Enter / Space and Escape. Find bars scans only when requested.
 
